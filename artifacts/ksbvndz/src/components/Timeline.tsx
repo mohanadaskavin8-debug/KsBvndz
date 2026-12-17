@@ -71,18 +71,18 @@ export function Timeline() {
   if (!cinematic) {
     return (
       <section id="timeline" aria-labelledby="timeline-title" className="bg-soot px-[var(--pad)] py-24 md:py-32">
-        <h2 id="timeline-title" className="display wd text-[clamp(2.5rem,9vw,5rem)] font-[760] [--wd:100]">
+        <h2 id="timeline-title" className="display wd text-[clamp(2.25rem,11vw,5rem)] font-[760] [--wd:100]">
           Timeline
         </h2>
         <p className="mt-4 max-w-[38ch] text-body text-pale">Six releases, from the debut album to the new one.</p>
         <ol className="mt-12 border-l border-smoke">
           {MILESTONES.map((m) => (
-            <li key={m.title} className="relative grid grid-cols-[5.5rem_1fr] gap-5 pb-12 pl-6 last:pb-0 sm:grid-cols-[8rem_1fr]">
+            <li key={m.title} className="relative grid grid-cols-[minmax(0,4.5rem)_minmax(0,1fr)] gap-4 pb-12 pl-5 last:pb-0 min-[400px]:grid-cols-[5.5rem_minmax(0,1fr)] min-[400px]:gap-5 min-[400px]:pl-6 sm:grid-cols-[8rem_minmax(0,1fr)]">
               <span className="absolute -left-[5px] top-2 h-[9px] w-[9px] rounded-full bg-bone" aria-hidden="true" />
               <img src={m.image} alt="" loading="lazy" className="aspect-square w-full object-cover" />
               <div>
                 <p className="text-meta text-pale">{m.date}</p>
-                <h3 className="display wd mt-1 text-[1.75rem] font-[760] [--wd:100]">{m.title}</h3>
+                <h3 className="display wd mt-1 break-words text-[clamp(1.35rem,7vw,1.75rem)] font-[760] [--wd:100]">{m.title}</h3>
                 <p className="mt-1 text-meta text-pale">{m.subtitle}</p>
                 <p className="mt-3 max-w-[40ch] text-body text-bone/80">{m.description}</p>
               </div>

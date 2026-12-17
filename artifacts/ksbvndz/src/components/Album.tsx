@@ -47,7 +47,7 @@ export function Album() {
                 as="h2"
                 label={ALBUM.title}
                 lines={['Silence', 'feels', 'louder']}
-                className="display text-[clamp(2.75rem,min(17cqw,10svh),8.5rem)] text-bone"
+                className="display text-[clamp(2.1rem,min(17cqw,10svh),8.5rem)] text-bone"
                 lineClassName="leading-[0.84]"
               />
             </div>

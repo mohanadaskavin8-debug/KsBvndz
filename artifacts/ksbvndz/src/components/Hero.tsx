@@ -68,7 +68,8 @@ export function Hero({ ready }: { ready: boolean }) {
           tabIndex={-1}
           aria-hidden="true"
         />
-        <div className="absolute inset-0 flex items-center justify-center">
+        {/* Phones: lift the art clear of the copy when the screen is short. */}
+        <div className="absolute inset-0 flex items-start justify-center pt-[max(6rem,min((100svh-100vw)/2,100svh-100vw-18rem))] md:items-center md:pt-0">
           <div
             className="aspect-square w-[min(100vw,100svh)]"
             style={{
@@ -114,7 +115,7 @@ export function Hero({ ready }: { ready: boolean }) {
       </motion.ul>
 
       {/* Legibility: a low scrim where the copy sits, and a scroll-linked dim. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-soot via-soot/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-soot from-25% via-soot/80 to-transparent md:h-[55%] md:from-0% md:via-soot/60" />
       <motion.div className="pointer-events-none absolute inset-0 bg-soot" style={{ opacity: reduce ? 0 : dim }} />
 
       <motion.div
@@ -128,7 +129,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 as="h1"
                 label={`KsBvndz, ${ALBUM.title}`}
                 lines={['Silence feels', 'louder']}
-                className="display text-[clamp(1.9rem,6.6vw,6rem)] text-bone"
+                className="display text-[min(6rem,8.2vw,calc((100vw-2*var(--pad))/10.4))] text-bone"
                 lineClassName="leading-[0.86]"
                 axis={{ wdth: [62, 125], wght: [260, 900] }}
               />

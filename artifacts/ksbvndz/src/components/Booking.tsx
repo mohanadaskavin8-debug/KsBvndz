@@ -20,7 +20,7 @@ export function Booking() {
     <section id="booking" aria-labelledby="booking-title" className="bg-soot px-[var(--pad)] pb-20 pt-24 md:pb-28 md:pt-36">
       <div className="mx-auto grid max-w-[1680px] gap-x-10 gap-y-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <h2 id="booking-title" className="display wd text-[clamp(2.75rem,8vw,8.5rem)] font-[780] [--wd:100]">
+          <h2 id="booking-title" className="display wd text-[min(11vw,2.75rem)] font-[780] [--wd:100] md:text-[clamp(2.75rem,8vw,8.5rem)]">
             Booking
           </h2>
           <p className="mt-6 max-w-[36ch] text-lead text-pale">For shows, features and press, send an email.</p>

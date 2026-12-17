@@ -36,7 +36,7 @@ export function Photos() {
     <section id="photos" ref={section} aria-labelledby="photos-title" className="relative overflow-hidden bg-soot py-24 md:py-32">
       <h2
         id="photos-title"
-        className="display wd px-[var(--pad)] text-[clamp(2.75rem,8vw,8.5rem)] font-[780] [--wd:100]"
+        className="display wd px-[var(--pad)] text-[min(11vw,2.75rem)] font-[780] [--wd:100] md:text-[clamp(2.75rem,8vw,8.5rem)]"
       >
         Photos
       </h2>

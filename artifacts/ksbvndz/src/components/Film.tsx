@@ -78,7 +78,7 @@ export function Film() {
   const caption = (
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <h2 className="display wd text-[clamp(2rem,9.4vw,10.5rem)] font-[820] [--wd:112]">Blue &amp; Green</h2>
+        <h2 className="display wd text-[min(10.5rem,9.4vw,calc((100vw-2*var(--pad))/9))] font-[820] [--wd:112]">Blue &amp; Green</h2>
         <p className="mt-4 text-body text-pale">KsBvndz and LUVEMRACKZ. Official video, from Silence Feels Louder.</p>
       </div>
       <a

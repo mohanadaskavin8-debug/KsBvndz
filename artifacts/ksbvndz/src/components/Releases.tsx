@@ -36,7 +36,7 @@ export function Releases() {
     <section id="releases" aria-labelledby="releases-title" className="relative bg-soot px-[var(--pad)] py-24 md:py-36">
       <div className="mx-auto max-w-[1680px]">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="releases-title" className="display wd text-[clamp(2.75rem,8vw,8.5rem)] font-[780] [--wd:100]">
+          <h2 id="releases-title" className="display wd text-[min(11vw,2.75rem)] font-[780] [--wd:100] md:text-[clamp(2.75rem,8vw,8.5rem)]">
             Discography
           </h2>
           <a href={SPOTIFY_URL} target="_blank" rel="noopener noreferrer" className="sweep pb-0.5 text-meta font-semibold">
