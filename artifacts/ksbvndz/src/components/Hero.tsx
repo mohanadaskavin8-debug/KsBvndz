@@ -52,50 +52,54 @@ export function Hero({ ready }: { ready: boolean }) {
       <motion.div
         className="absolute inset-0 will-change-transform"
         style={reduce ? undefined : { scale: mediaScale, y: mediaY }}
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: ready || reduce ? 1 : 0 }}
-        transition={{ duration: 2.2, ease: [0.22, 1, 0.36, 1] }}
       >
-        <video
-          ref={ambientRef}
-          className="absolute inset-0 h-full w-full object-cover brightness-[0.62]"
-          src={heroAmbient}
-          autoPlay={!reduce}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          tabIndex={-1}
-          aria-hidden="true"
-        />
-        {/* Phones: lift the art clear of the copy when the screen is short. */}
-        <div className="absolute inset-0 flex items-start justify-center pt-[max(6rem,min((100svh-100vw)/2,100svh-100vw-18rem))] md:items-center md:pt-0">
-          <div
-            className="aspect-square w-[min(100vw,100svh)]"
-            style={{
-              maskImage:
-                'linear-gradient(to right, transparent, black 8%, black 92%, transparent), linear-gradient(to bottom, transparent, black 8%, black 92%, transparent)',
-              maskComposite: 'intersect',
-              WebkitMaskImage:
-                'linear-gradient(to right, transparent, black 8%, black 92%, transparent), linear-gradient(to bottom, transparent, black 8%, black 92%, transparent)',
-              WebkitMaskComposite: 'source-in',
-            }}
-          >
-            <video
-              ref={artRef}
-              className="h-full w-full object-cover"
-              src={heroVideo}
-              poster={heroPoster}
-              autoPlay={!reduce}
-              muted
-              loop
-              playsInline
-              preload="auto"
-              tabIndex={-1}
-              aria-hidden="true"
-            />
+        <motion.div
+          className="absolute inset-0"
+          initial={reduce ? false : { scale: 1.14 }}
+          animate={{ scale: ready || reduce ? 1 : 1.14 }}
+          transition={{ duration: 1.9, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <video
+            ref={ambientRef}
+            className="absolute inset-0 h-full w-full object-cover brightness-[0.62]"
+            src={heroAmbient}
+            autoPlay={!reduce}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+          {/* Phones: lift the art clear of the copy when the screen is short. */}
+          <div className="absolute inset-0 flex items-start justify-center pt-[max(6rem,min((100svh-100vw)/2,100svh-100vw-18rem))] md:items-center md:pt-0">
+            <div
+              className="aspect-square w-[min(100vw,100svh)]"
+              style={{
+                maskImage:
+                  'linear-gradient(to right, transparent, black 8%, black 92%, transparent), linear-gradient(to bottom, transparent, black 8%, black 92%, transparent)',
+                maskComposite: 'intersect',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent, black 8%, black 92%, transparent), linear-gradient(to bottom, transparent, black 8%, black 92%, transparent)',
+                WebkitMaskComposite: 'source-in',
+              }}
+            >
+              <video
+                ref={artRef}
+                className="h-full w-full object-cover"
+                src={heroVideo}
+                poster={heroPoster}
+                autoPlay={!reduce}
+                muted
+                loop
+                playsInline
+                preload="auto"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+            </div>
           </div>
-        </div>
+        </motion.div>
       </motion.div>
 
       <motion.ul {...enter(0.8)} className="absolute right-[var(--pad)] top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-5 md:flex" aria-label="KsBvndz elsewhere">

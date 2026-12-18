@@ -19,7 +19,15 @@ const SMALL = 22;
  * The wordmark starts as the hero's masthead, set to the full width of the
  * screen, and shrinks into the nav logo as you scroll away from it.
  */
-export function Navigation({ ready }: { ready: boolean }) {
+type NavProps = {
+  ready: boolean;
+  /** When the wordmark shows. Defaults to `ready`. */
+  markReady?: boolean;
+  /** The intro hands its own copy of the wordmark over, so show it at once. */
+  handoff?: boolean;
+};
+
+export function Navigation({ ready, markReady = ready, handoff = false }: NavProps) {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -111,6 +119,7 @@ export function Navigation({ ready }: { ready: boolean }) {
         />
         <a
           ref={mark}
+          data-masthead
           href="#top"
           aria-label="KsBvndz, back to top"
           className="display pointer-events-auto absolute left-[var(--pad)] top-5 block overflow-hidden whitespace-nowrap pb-[0.04em] leading-[0.8] md:top-6"
@@ -123,8 +132,8 @@ export function Navigation({ ready }: { ready: boolean }) {
               className="inline-block"
               style={{ fontVariationSettings: "'wdth' 125", fontWeight: 860 }}
               initial={reduce ? false : { y: '105%' }}
-              animate={ready ? { y: '0%' } : { y: '105%' }}
-              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.05 + i * 0.045 }}
+              animate={markReady ? { y: '0%' } : { y: '105%' }}
+              transition={handoff ? { duration: 0 } : { duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.05 + i * 0.045 }}
             >
               {ch}
             </motion.span>

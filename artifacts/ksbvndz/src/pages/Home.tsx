@@ -1,5 +1,5 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
-import { Intro } from '@/components/Intro';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { Intro, type IntroVariant } from '@/components/Intro';
 import { Navigation } from '@/components/Navigation';
 import { Hero } from '@/components/Hero';
 import { Album } from '@/components/Album';
@@ -15,21 +15,26 @@ import { lockScroll, prefersReducedMotion, ScrollTrigger } from '@/lib/scroll';
 
 const INTRO_KEY = 'ksb:intro-seen';
 
-function shouldSkipIntro() {
-  if (typeof window === 'undefined') return true;
-  if (prefersReducedMotion()) return true;
+/** The whole build-up on the first visit, a short version on a refresh, none for reduced motion. */
+function introVariant(): IntroVariant | null {
+  if (typeof window === 'undefined' || prefersReducedMotion()) return null;
   try {
-    return sessionStorage.getItem(INTRO_KEY) === '1';
+    return sessionStorage.getItem(INTRO_KEY) === '1' ? 'short' : 'full';
   } catch {
-    return false;
+    return 'full';
   }
 }
 
+type Phase = 'intro' | 'reveal' | 'done';
+
 export default function Home() {
-  const [ready, setReady] = useState(shouldSkipIntro);
+  const [variant] = useState(introVariant);
+  const [phase, setPhase] = useState<Phase>(variant ? 'intro' : 'done');
+  const [introMounted, setIntroMounted] = useState(variant !== null);
+  const ready = phase !== 'intro';
 
   useLayoutEffect(() => {
-    if (ready) return;
+    if (!variant) return;
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
     lockScroll(true);
@@ -38,6 +43,8 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const revealPage = useCallback(() => setPhase('reveal'), []);
+
   const finishIntro = useCallback(() => {
     try {
       sessionStorage.setItem(INTRO_KEY, '1');
@@ -45,9 +52,16 @@ export default function Home() {
       /* private mode */
     }
     lockScroll(false);
-    setReady(true);
+    setPhase('done');
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, []);
+
+  // Keep the intro's copy of the name on screen until the masthead has taken over.
+  useEffect(() => {
+    if (phase !== 'done' || !introMounted) return;
+    const id = window.setTimeout(() => setIntroMounted(false), 150);
+    return () => window.clearTimeout(id);
+  }, [phase, introMounted]);
 
   return (
     <PlayerProvider>
@@ -58,11 +72,11 @@ export default function Home() {
         Skip to the album
       </a>
 
-      {!ready && <Intro onComplete={finishIntro} />}
+      {introMounted && variant && <Intro variant={variant} onReveal={revealPage} onComplete={finishIntro} />}
 
       <div className="grain" aria-hidden="true" />
 
-      <Navigation ready={ready} />
+      <Navigation ready={ready} markReady={phase === 'done'} handoff={variant !== null} />
 
       <main>
         <Hero ready={ready} />
