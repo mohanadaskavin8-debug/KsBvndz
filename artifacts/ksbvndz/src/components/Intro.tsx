@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from '@/lib/scroll';
+import { neonFont, neonLetter, neonTracking } from '@/lib/neon';
 
 export type IntroVariant = 'full' | 'short';
 
@@ -13,20 +14,6 @@ const TIMING = {
   full: { min: 2600, max: 5200 },
   short: { min: 450, max: 2200 },
 } as const;
-
-const NEON = '#ff4b3e';
-const BONE = '#ede6e3';
-/** Neon glow, scaled by --glow so it can fade as the sign becomes the wordmark. */
-const GLOW = [
-  '0 0 0.03em rgba(255,176,166,calc(0.9*var(--glow)))',
-  '0 0 0.1em rgba(255,48,36,calc(0.95*var(--glow)))',
-  '0 0 0.32em rgba(229,16,28,calc(0.8*var(--glow)))',
-  '0 0 0.85em rgba(229,16,28,calc(0.5*var(--glow)))',
-].join(', ');
-
-/** The sign: his condensed, wide-tracked logo. The masthead: the site's wide wordmark. */
-const SIGN = { wdth: 62, wght: 620 };
-const MAST = { wdth: 125, wght: 860, tracking: -0.012 };
 
 // Smoke: value noise rendered small and stretched, lit red by the sign.
 const hash = (x: number, y: number) => {
@@ -65,14 +52,14 @@ type Props = {
   variant: IntroVariant;
   /** The iris starts to open: the page can begin its own entrance. */
   onReveal: () => void;
-  /** The name has landed in the masthead. */
+  /** The sign has landed in the masthead. */
   onComplete: () => void;
 };
 
 /**
  * The name as his sign: red neon in a smoky room. The tubes catch one by one
- * as the page loads, the V last. A camera flash, then the sign becomes the
- * site's wordmark and rides up into the masthead while a fisheye iris opens.
+ * as the page loads, the V last. A camera flash, then the sign rides up into
+ * the masthead, still lit, while a fisheye iris opens on the page.
  */
 export function Intro({ variant, onReveal, onComplete }: Props) {
   const root = useRef<HTMLDivElement>(null);
@@ -108,14 +95,8 @@ export function Intro({ variant, onReveal, onComplete }: Props) {
     let morphing = false;
 
     const apply = (e: number) => {
-      const fs = lerp(neonFs, mast.fs || neonFs, e);
-      const ls = lerp(tracking, MAST.tracking, e);
-      sign.style.fontSize = `${fs}px`;
-      sign.style.letterSpacing = `${ls}em`;
-      // Leading pad balances the tracking after the last letter, so the sign sits centred.
-      sign.style.paddingLeft = `${lerp(tracking, 0, e)}em`;
-      sign.style.fontVariationSettings = `'wdth' ${lerp(SIGN.wdth, MAST.wdth, e).toFixed(2)}`;
-      sign.style.fontWeight = String(Math.round(lerp(SIGN.wght, MAST.wght, e)));
+      sign.style.fontSize = `${lerp(neonFs, mast.fs || neonFs, e)}px`;
+      sign.style.letterSpacing = `${tracking}em`;
       const w = sign.offsetWidth;
       const h = sign.offsetHeight;
       const x = lerp((W - w) / 2, mast.left, e);
@@ -127,7 +108,7 @@ export function Intro({ variant, onReveal, onComplete }: Props) {
     const layout = () => {
       W = window.innerWidth;
       H = window.innerHeight;
-      tracking = W < 600 ? 0.22 : 0.3;
+      tracking = neonTracking(W);
       neonFs = 100;
       apply(0);
       const target = Math.min(W * 0.86, 1180);
@@ -288,8 +269,6 @@ export function Intro({ variant, onReveal, onComplete }: Props) {
           )
           .fromTo(iris, { r: -soft - 2 }, { r: far, duration: 1.35, ease: 'power3.inOut', onUpdate: setIris }, 'reveal')
           .to(morph, { e: 1, duration: 1.25, ease: 'expo.inOut', onUpdate: () => apply(morph.e) }, 'reveal')
-          .to(lit, { color: BONE, duration: 0.9, ease: 'power2.inOut' }, 'reveal+=0.1')
-          .to(sign, { '--glow': 0, duration: 0.9, ease: 'power2.inOut' }, 'reveal+=0.1')
           .to(tubes, { opacity: 0, duration: 0.35 }, 'reveal')
           .to(tagline, { autoAlpha: 0, duration: 0.3 }, 'reveal')
           .to('[data-grain]', { autoAlpha: 0, duration: 0.5 }, 'reveal+=0.3')
@@ -399,14 +378,14 @@ export function Intro({ variant, onReveal, onComplete }: Props) {
       <div
         data-sign
         className="display absolute left-0 top-0 whitespace-nowrap pb-[0.04em] leading-[0.8] will-change-transform"
-        style={{ '--glow': 1 } as React.CSSProperties}
+        style={neonFont}
       >
         {NAME.map((ch, i) => (
-          <span key={i} className="relative inline-block">
+          <span key={i} className="relative inline-block" style={i === NAME.length - 1 ? { letterSpacing: 0 } : undefined}>
             <span data-tube style={{ color: '#2a0f10', WebkitTextStroke: '0.012em rgba(229,16,28,0.22)' }}>
               {ch}
             </span>
-            <span data-lit className="absolute inset-0" style={{ opacity: 0, color: NEON, textShadow: GLOW }}>
+            <span data-lit className="absolute inset-0" style={{ ...neonLetter, opacity: 0 }}>
               {ch}
             </span>
           </span>

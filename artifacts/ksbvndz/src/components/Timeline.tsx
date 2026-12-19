@@ -30,7 +30,8 @@ export function Timeline() {
           pin: true,
           start: 'top top',
           end: () => `+=${distance()}`,
-          scrub: 0.8,
+          // Lenis already smooths the scroll; a second delay here makes the track feel like it lags behind.
+          scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
@@ -38,6 +39,8 @@ export function Timeline() {
         },
       });
 
+      // Each date gets loud once as it comes in, rather than being re-set on every
+      // frame of the scroll (changing a variable font's width re-lays-out the text).
       gsap.utils.toArray<HTMLElement>('[data-date]').forEach((el) => {
         gsap.fromTo(
           el,
@@ -45,13 +48,13 @@ export function Timeline() {
           {
             '--wd': 125,
             fontWeight: 860,
-            ease: 'none',
+            duration: 1.1,
+            ease: 'expo.out',
             scrollTrigger: {
               trigger: el,
               containerAnimation: move,
-              start: 'left 95%',
-              end: 'left 40%',
-              scrub: true,
+              start: 'left 78%',
+              toggleActions: 'play none none reverse',
             },
           },
         );

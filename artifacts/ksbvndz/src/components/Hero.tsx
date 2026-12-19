@@ -32,11 +32,22 @@ export function Hero({ ready }: { ready: boolean }) {
       v.defaultMuted = true;
       v.setAttribute('muted', '');
     });
-    const attempt = () => videos.forEach((v) => v.play().catch(() => {}));
+    let visible = true;
+    const attempt = () => visible && videos.forEach((v) => v.play().catch(() => {}));
     attempt();
     const onInteract = () => attempt();
     window.addEventListener('pointerdown', onInteract, { once: true });
-    return () => window.removeEventListener('pointerdown', onInteract);
+    // Stop decoding both videos once the hero has scrolled away.
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) attempt();
+      else videos.forEach((v) => v.pause());
+    });
+    if (section.current) io.observe(section.current);
+    return () => {
+      window.removeEventListener('pointerdown', onInteract);
+      io.disconnect();
+    };
   }, [reduce]);
 
   const enter = (delay: number) => ({
@@ -61,7 +72,7 @@ export function Hero({ ready }: { ready: boolean }) {
         >
           <video
             ref={ambientRef}
-            className="absolute inset-0 h-full w-full object-cover brightness-[0.62]"
+            className="absolute inset-0 h-full w-full object-cover"
             src={heroAmbient}
             autoPlay={!reduce}
             muted
@@ -71,6 +82,8 @@ export function Hero({ ready }: { ready: boolean }) {
             tabIndex={-1}
             aria-hidden="true"
           />
+          {/* Dims the room. A layer on top costs less than a filter on the video. */}
+          <div className="absolute inset-0 bg-black/[0.38]" aria-hidden="true" />
           {/* Phones: lift the art clear of the copy when the screen is short. */}
           <div className="absolute inset-0 flex items-start justify-center pt-[max(6rem,min((100svh-100vw)/2,100svh-100vw-18rem))] md:items-center md:pt-0">
             <div

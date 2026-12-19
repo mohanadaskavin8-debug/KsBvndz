@@ -23,7 +23,7 @@ export function MiniPlayer() {
           exit={reduce ? { opacity: 0 } : { y: '120%' }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="mx-auto flex max-w-[1100px] items-center gap-3 border border-smoke bg-soot/90 p-2 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:gap-5 sm:p-3">
+          <div className="mx-auto flex max-w-[1100px] items-center gap-3 border border-smoke bg-soot/95 p-2 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.9)] sm:gap-5 sm:p-3">
             <img src={ALBUM.cover} alt="" width={56} height={56} className="h-12 w-12 shrink-0 object-cover sm:h-14 sm:w-14" />
 
             <div className="min-w-0 flex-1">

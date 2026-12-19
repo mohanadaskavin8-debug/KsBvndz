@@ -192,6 +192,11 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+/* While the wheel turns, rows passing under a still cursor shouldn't re-run their hover animations. */
+html.is-wheeling main,
+html.is-wheeling footer {
+  pointer-events: none;
+}
 
 /* ── Scrollbar ───────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
@@ -218,7 +223,7 @@ html.lenis body {
 /* ── Film grain (the cover is printed on it) ─────────────────────────── */
 .grain {
   position: fixed;
-  inset: -50%;
+  inset: -15%;
   z-index: 60;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
@@ -226,12 +231,43 @@ html.lenis body {
   animation: grain 1.2s steps(6) infinite;
 }
 
+/* A neon tube: dark glass with a faint red edge until it is lit. */
+.neon-tube {
+  color: #2a0f10;
+  -webkit-text-stroke: 0.012em rgba(229, 16, 28, 0.22);
+}
+.neon-lit {
+  opacity: 0;
+}
+[data-on='true'] .neon-lit {
+  animation: neon-ignite 1s step-end both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes neon-ignite {
+  0% { opacity: 0; }
+  6% { opacity: 0.85; }
+  10% { opacity: 0; }
+  24% { opacity: 0.5; }
+  28% { opacity: 0.04; }
+  40% { opacity: 1; }
+  46% { opacity: 0.25; }
+  50% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon-lit,
+  [data-on='true'] .neon-lit {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 @keyframes grain {
   0% { transform: translate(0, 0); }
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -4%); }
-  60% { transform: translate(-4%, -1%); }
-  80% { transform: translate(3%, 3%); }
+  20% { transform: translate(-4.6%, 3%); }
+  40% { transform: translate(3%, -6.2%); }
+  60% { transform: translate(-6.2%, -1.5%); }
+  80% { transform: translate(4.6%, 4.6%); }
   100% { transform: translate(0, 0); }
 }
 

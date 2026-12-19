@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, frame, motion, useReducedMotion } from 'framer-motion';
 import { lockScroll } from '@/lib/scroll';
+import { neonFont, neonLetter, neonTracking } from '@/lib/neon';
 import { EMAIL, SOCIALS } from '@/data/site';
 
 const LINKS = [
@@ -16,14 +17,16 @@ const WORD = 'KSBVNDZ'.split('');
 const SMALL = 22;
 
 /**
- * The wordmark starts as the hero's masthead, set to the full width of the
- * screen, and shrinks into the nav logo as you scroll away from it.
+ * The wordmark is his red neon sign. It starts as the hero's masthead, set to
+ * the full width of the screen, and shrinks into the nav logo as you scroll.
+ * The shrink is a GPU transform, so the glow isn't redrawn on every frame;
+ * at rest it is set at its real size so it stays sharp.
  */
 type NavProps = {
   ready: boolean;
   /** When the wordmark shows. Defaults to `ready`. */
   markReady?: boolean;
-  /** The intro hands its own copy of the wordmark over, so show it at once. */
+  /** The intro hands its own copy of the sign over, so show it at once. */
   handoff?: boolean;
 };
 
@@ -32,6 +35,7 @@ export function Navigation({ ready, markReady = ready, handoff = false }: NavPro
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
   const mark = useRef<HTMLAnchorElement>(null);
+  const letters = useRef<(HTMLSpanElement | null)[]>([]);
   const firstLink = useRef<HTMLAnchorElement>(null);
 
   useLayoutEffect(() => {
@@ -40,28 +44,25 @@ export function Navigation({ ready, markReady = ready, handoff = false }: NavPro
     if (!el || !bar) return;
 
     let large = 200;
-    let raf = 0;
     let lastY = window.scrollY;
     let hidden = false;
-
-    const measure = () => {
-      el.style.fontSize = '100px';
-      const w100 = el.scrollWidth;
-      const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 24;
-      large = Math.max(SMALL, ((window.innerWidth - pad * 2) / w100) * 100 * 0.995);
-      update();
-    };
+    let mode: 'large' | 'shrink' | 'small' | null = null;
 
     const update = () => {
-      raf = 0;
       const y = window.scrollY;
       const range = window.innerHeight * 0.6;
       const p = Math.min(1, Math.max(0, y / range));
       const e = 1 - Math.pow(1 - p, 3);
-      const size = large + (SMALL - large) * e;
       const topLarge = window.innerWidth < 768 ? 64 : 76;
-      el.style.fontSize = `${size}px`;
-      el.style.transform = `translate3d(0, ${(topLarge * (1 - e)).toFixed(2)}px, 0)`;
+
+      const next = p <= 0 ? 'large' : p >= 1 ? 'small' : 'shrink';
+      if (next !== mode) {
+        mode = next;
+        el.style.fontSize = `${next === 'small' ? SMALL : large}px`;
+        el.style.willChange = next === 'shrink' ? 'transform' : 'auto';
+      }
+      const scale = next === 'shrink' ? (large + (SMALL - large) * e) / large : 1;
+      el.style.transform = `translate3d(0, ${(topLarge * (1 - e)).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
 
       const solid = p >= 0.98 ? 'true' : 'false';
       if (bar.dataset.solid !== solid) bar.dataset.solid = solid;
@@ -78,20 +79,46 @@ export function Navigation({ ready, markReady = ready, handoff = false }: NavPro
       if (goingDown || goingUp) lastY = y;
     };
 
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+    const measure = () => {
+      el.style.letterSpacing = `${neonTracking(window.innerWidth)}em`;
+      el.style.transform = 'none';
+      el.style.fontSize = '100px';
+      const w100 = el.scrollWidth;
+      // --pad is a clamp(), so read the margin it resolves to from the mark itself.
+      const pad = parseFloat(getComputedStyle(el).left) || 24;
+      large = Math.max(SMALL, ((window.innerWidth - pad * 2) / w100) * 100 * 0.995);
+      mode = null;
+      update();
     };
+
+    // Runs in the same frame as the smooth scroll, after it has moved.
+    const onScroll = () => frame.render(update);
 
     measure();
     void document.fonts?.ready.then(measure);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure);
     return () => {
-      cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
     };
   }, []);
+
+  // Now and then a tube hums, like any old sign.
+  useEffect(() => {
+    if (reduce || !markReady) return;
+    let timer = 0;
+    const hum = () => {
+      const pick = letters.current[Math.floor(Math.random() * letters.current.length)];
+      if (pick && !document.hidden) {
+        const steps: [number, number][] = [[0.35, 0], [1, 70], [0.55, 140], [1, 190]];
+        steps.forEach(([o, at]) => window.setTimeout(() => (pick.style.opacity = String(o)), at));
+      }
+      timer = window.setTimeout(hum, 5000 + Math.random() * 7000);
+    };
+    timer = window.setTimeout(hum, 4000);
+    return () => window.clearTimeout(timer);
+  }, [reduce, markReady]);
 
   useEffect(() => {
     if (!open) return;
@@ -122,22 +149,31 @@ export function Navigation({ ready, markReady = ready, handoff = false }: NavPro
           data-masthead
           href="#top"
           aria-label="KsBvndz, back to top"
-          className="display pointer-events-auto absolute left-[var(--pad)] top-5 block overflow-hidden whitespace-nowrap pb-[0.04em] leading-[0.8] md:top-6"
-          style={{ fontSize: SMALL }}
+          className="display pointer-events-auto absolute left-[var(--pad)] top-5 block origin-top-left whitespace-nowrap pb-[0.04em] leading-[0.8] md:top-6"
+          style={{ fontSize: SMALL, ...neonFont }}
         >
-          {WORD.map((ch, i) => (
-            <motion.span
-              key={i}
-              aria-hidden="true"
-              className="inline-block"
-              style={{ fontVariationSettings: "'wdth' 125", fontWeight: 860 }}
-              initial={reduce ? false : { y: '105%' }}
-              animate={markReady ? { y: '0%' } : { y: '105%' }}
-              transition={handoff ? { duration: 0 } : { duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.05 + i * 0.045 }}
-            >
-              {ch}
-            </motion.span>
-          ))}
+          <span
+            aria-hidden="true"
+            className="block"
+            style={{
+              opacity: markReady ? 1 : 0,
+              transition: handoff || reduce ? 'none' : 'opacity 0.8s ease',
+            }}
+          >
+            {WORD.map((ch, i) => (
+              <span
+                key={i}
+                ref={(node) => {
+                  letters.current[i] = node;
+                }}
+                className="inline-block"
+                // No tracking after the last letter, so the sign spans the screen edge to edge.
+                style={i === WORD.length - 1 ? { ...neonLetter, letterSpacing: 0 } : neonLetter}
+              >
+                {ch}
+              </span>
+            ))}
+          </span>
         </a>
 
         <div className="relative flex items-start justify-end px-[var(--pad)] pt-5 md:pt-6">
@@ -185,7 +221,7 @@ export function Navigation({ ready, markReady = ready, handoff = false }: NavPro
             data-lenis-prevent
           >
             <div className="flex items-start justify-between">
-              <span className="display text-[22px] leading-[0.8]" style={{ fontVariationSettings: "'wdth' 125", fontWeight: 860 }}>
+              <span className="display text-[22px] leading-[0.8] tracking-[0.3em]" style={{ ...neonFont, ...neonLetter }}>
                 KSBVNDZ
               </span>
               <button type="button" onClick={() => setOpen(false)} className="-mr-2 -mt-1 p-2 text-meta font-medium">

@@ -1,4 +1,5 @@
 import Lenis from 'lenis';
+import { cancelFrame, frame, type FrameData } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -21,12 +22,29 @@ export function startSmoothScroll() {
   lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1, touchMultiplier: 1.5, syncTouch: false });
   lenis.on('scroll', ScrollTrigger.update);
   if (document.documentElement.classList.contains('is-locked')) lenis.stop();
-  const tick = (time: number) => lenis?.raf(time * 1000);
-  gsap.ticker.add(tick);
+
+  // Run the scroll at the start of framer-motion's frame, before it measures.
+  // Every scroll-linked effect (framer's and GSAP's) then reads the same
+  // position in the same frame, instead of some of them lagging one behind.
+  const tick = (data: FrameData) => lenis?.raf(data.timestamp);
+  frame.read(tick, true);
   gsap.ticker.lagSmoothing(0);
 
+  // Hover effects pause while the wheel turns (see .is-wheeling in index.css).
+  const root = document.documentElement;
+  let wheelTimer = 0;
+  const onWheel = () => {
+    root.classList.add('is-wheeling');
+    window.clearTimeout(wheelTimer);
+    wheelTimer = window.setTimeout(() => root.classList.remove('is-wheeling'), 200);
+  };
+  window.addEventListener('wheel', onWheel, { passive: true });
+
   return () => {
-    gsap.ticker.remove(tick);
+    window.removeEventListener('wheel', onWheel);
+    window.clearTimeout(wheelTimer);
+    root.classList.remove('is-wheeling');
+    cancelFrame(tick);
     lenis?.destroy();
     lenis = null;
   };

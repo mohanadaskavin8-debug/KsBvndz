@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { neonFont, neonLetter } from '@/lib/neon';
 import { Check, Copy } from 'lucide-react';
 import { ALBUM, EMAIL, SOCIALS } from '@/data/site';
 
@@ -65,26 +65,47 @@ export function Booking() {
   );
 }
 
+const SIGN = 'KSBVNDZ'.split('');
+/** The order the tubes catch, as in the intro: the V last. */
+const IGNITE = [0, 4, 2, 6, 5, 1, 3];
+
+/** The page ends on his sign again: its tubes flicker on once it comes into view. */
 export function Footer() {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const w = useTransform(scrollYProgress, [0.15, 1], [62, 125]);
-  const g = useTransform(scrollYProgress, [0.15, 1], [200, 860]);
-  const settings = useMotionTemplate`'wdth' ${w}`;
+  const sign = useRef<HTMLParagraphElement>(null);
+  const [on, setOn] = useState(false);
+
+  useEffect(() => {
+    const el = sign.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setOn(true);
+        io.disconnect();
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <footer ref={ref} className="overflow-hidden bg-soot px-[var(--pad)] pb-6 pt-10">
+    <footer className="overflow-x-clip bg-soot px-[var(--pad)] pb-6 pt-10">
       <p
-        className="display select-none whitespace-nowrap text-[calc((100vw-2*var(--pad))/6.6)] leading-[0.8] text-bone"
+        ref={sign}
+        data-on={on}
+        className="display select-none whitespace-nowrap pb-[0.04em] text-[calc((100vw-2*var(--pad))/4.63)] leading-[0.8] tracking-[0.22em] min-[600px]:text-[calc((100vw-2*var(--pad))/5.11)] min-[600px]:tracking-[0.3em]"
+        style={neonFont}
         aria-hidden="true"
       >
-        <motion.span
-          className="inline-block"
-          style={reduce ? { fontVariationSettings: "'wdth' 125", fontWeight: 860 } : { fontVariationSettings: settings, fontWeight: g }}
-        >
-          KSBVNDZ
-        </motion.span>
+        {SIGN.map((ch, i) => (
+          <span key={i} className="relative inline-block" style={i === SIGN.length - 1 ? { letterSpacing: 0 } : undefined}>
+            <span className="neon-tube">{ch}</span>
+            <span className="neon-lit absolute inset-0" style={{ ...neonLetter, '--d': `${IGNITE[i] * 0.13}s` } as React.CSSProperties}>
+              {ch}
+            </span>
+          </span>
+        ))}
       </p>
       <div className="mt-6 flex flex-col gap-3 border-t border-smoke pt-5 text-meta text-pale sm:flex-row sm:items-center sm:justify-between">
         <p>

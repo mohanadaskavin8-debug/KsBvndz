@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionTemplate, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Play } from 'lucide-react';
 import { useCinematic } from '@/hooks/use-media-query';
 import { AUDIO_EVENT, claimAudio, type AudioOwner } from '@/components/player/PlayerProvider';
@@ -16,10 +16,14 @@ export function Film() {
   const [playing, setPlaying] = useState(false);
 
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
-  const insetY = useTransform(scrollYProgress, [0, 0.55], [18, 0]);
-  const insetX = useTransform(scrollYProgress, [0, 0.55], [24, 0]);
-  const clip = useMotionTemplate`inset(${insetY}% ${insetX}% ${insetY}% ${insetX}%)`;
+  // The window opens from a small frame to the full screen. It is a scaled box
+  // with the picture counter-scaled inside it rather than a clip-path, so the
+  // browser only composites it instead of repainting the video every frame.
+  const frameX = useTransform(scrollYProgress, [0, 0.55], [0.52, 1]);
+  const frameY = useTransform(scrollYProgress, [0, 0.55], [0.64, 1]);
   const mediaScale = useTransform(scrollYProgress, [0, 0.55], [1.25, 1]);
+  const mediaX = useTransform(() => mediaScale.get() / frameX.get());
+  const mediaY = useTransform(() => mediaScale.get() / frameY.get());
   const titleOpacity = useTransform(scrollYProgress, [0.45, 0.62], [0, 1]);
 
   useEffect(() => {
@@ -104,8 +108,8 @@ export function Film() {
   return (
     <section id="film" ref={section} className="relative h-[240vh] bg-soot">
       <div className="sticky top-0 h-screen overflow-hidden">
-        <motion.div className="absolute inset-0" style={{ clipPath: clip }}>
-          <motion.div className="absolute inset-0" style={{ scale: mediaScale }}>
+        <motion.div className="absolute inset-0 overflow-hidden will-change-transform" style={{ scaleX: frameX, scaleY: frameY }}>
+          <motion.div className="absolute inset-0 will-change-transform" style={{ scaleX: mediaX, scaleY: mediaY }}>
             {frame}
           </motion.div>
         </motion.div>
